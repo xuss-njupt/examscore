@@ -1,84 +1,18 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <meta name="theme-color" content="#f5f6fb">
-  <title>成绩查询 · 公开演示</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="site.css">
-  <script src="preview.js" defer></script>
-</head>
-<body>
-  <svg class="demo-icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 20v-5m7 5V9m7 11V4"/></symbol>
-    <symbol id="student" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m2 10 10-5 10 5-10 5zm4 2v5c4 3 8 3 12 0v-5m4-2v5"/></symbol>
-    <symbol id="teacher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="8" cy="10" r="2"/><path d="M5 16c1-2 5-2 6 0m3-6h4m-4 5h4"/></symbol>
-    <symbol id="clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v16h14V5h-3M9 11h6m-6 5h6"/><rect x="8" y="3" width="8" height="4" rx="1"/></symbol>
-    <symbol id="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1m0-14c3-2 7-2 10-1v14c-3-1-7-1-10 1m0-14v14"/></symbol>
-    <symbol id="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
-  </svg>
+  <head>
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; connect-src https://hwxsuieolykxfgjxitra.supabase.co; object-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; img-src &#39;self&#39; data:; worker-src &#39;self&#39; blob:">
 
-  <header class="site-header">
-    <div class="site-header-inner">
-      <div class="brand"><span class="brand-mark"><svg width="21" height="21" aria-hidden="true"><use href="#chart"/></svg></span><span>成绩查询</span></div>
-      <div class="role-switch demo-mode" role="group" aria-label="切换演示视图">
-        <button type="button" data-mode="student-panel" aria-controls="student-panel" aria-pressed="true"><svg width="18" height="18" aria-hidden="true"><use href="#student"/></svg>学生端</button>
-        <button type="button" data-mode="teacher-panel" aria-controls="teacher-panel" aria-pressed="false"><svg width="18" height="18" aria-hidden="true"><use href="#teacher"/></svg>教师端</button>
-      </div>
-    </div>
-  </header>
-
-  <p class="demo-label"><svg aria-hidden="true"><use href="#info"/></svg>公开演示 · 页面展示示例数据</p>
-
-  <main id="student-panel" class="student-page" data-role-panel>
-    <header class="student-heading">
-      <div class="student-heading-icon"><svg width="27" height="27" aria-hidden="true"><use href="#student"/></svg></div>
-      <div><h1>我的成绩</h1><p>示例同学<span class="name-dot">·</span>DEMO001</p></div>
-    </header>
-    <section class="surface" aria-labelledby="results-title">
-      <div class="section-toolbar">
-        <h2 id="results-title"><svg aria-hidden="true"><use href="#clip"/></svg>成绩记录</h2>
-        <select id="class-filter" aria-label="按班级筛选">
-          <option value="">全部班级</option>
-          <option value="electrodynamics">电动力学 01 班</option>
-          <option value="physics">大学物理 02 班</option>
-        </select>
-      </div>
-      <ul class="results">
-        <li data-course="electrodynamics"><div class="result-icon"><svg width="21" height="21" aria-hidden="true"><use href="#book"/></svg></div><div class="result-title"><h3>期末考试</h3><p>电动力学 01 班</p></div><div class="result-date">2026-11-28</div><div class="result-score"><strong>93.5</strong><span> / 100</span></div></li>
-        <li data-course="physics"><div class="result-icon"><svg width="21" height="21" aria-hidden="true"><use href="#book"/></svg></div><div class="result-title"><h3>阶段测验</h3><p>大学物理 02 班</p></div><div class="result-date">2026-11-15</div><div class="result-score"><strong>88</strong><span> / 100</span></div></li>
-      </ul>
-    </section>
-  </main>
-
-  <main id="teacher-panel" class="teacher-page" data-role-panel hidden>
-    <aside class="class-rail" aria-label="班级"><div class="rail-title"><h2>班级</h2></div><div class="class-list"><button type="button" aria-current="true"><svg width="18" height="18" aria-hidden="true"><use href="#book"/></svg><span>电动力学 01 班</span><small>2</small></button></div></aside>
-    <div class="teacher-main">
-      <header class="workspace-heading"><div><div class="workspace-title"><h1>电动力学 01 班</h1></div><p><svg aria-hidden="true"><use href="#book"/></svg>电动力学</p></div></header>
-      <nav class="tabs" aria-label="班级管理">
-        <button type="button" data-tab="members-panel" aria-controls="members-panel" aria-current="true"><svg aria-hidden="true"><use href="#teacher"/></svg>成员</button>
-        <button type="button" data-tab="exams-panel" aria-controls="exams-panel"><svg aria-hidden="true"><use href="#clip"/></svg>考试与成绩</button>
-      </nav>
-      <section id="members-panel" class="surface" data-teacher-panel>
-        <div class="section-toolbar"><h2><svg aria-hidden="true"><use href="#teacher"/></svg>成员名单 <span class="count">2</span></h2></div>
-        <div class="table-scroll">
-          <table class="members-table">
-            <thead><tr><th scope="col">学号</th><th scope="col">姓名</th><th scope="col">账户</th></tr></thead>
-            <tbody><tr><td class="identifier">DEMO001</td><td>示例同学</td><td><span class="badge green"><i></i>已开通</span></td></tr>
-            <tr><td class="identifier">DEMO002</td><td>演示同学</td><td><span class="badge muted"><i></i>待设置</span></td></tr></tbody>
-          </table>
-        </div>
-      </section>
-      <section id="exams-panel" class="surface" data-teacher-panel hidden>
-        <div class="section-toolbar"><h2><svg aria-hidden="true"><use href="#clip"/></svg>考试列表 <span class="count">2</span></h2></div>
-        <ul class="exam-list demo-exams">
-          <li class="exam-item"><span class="exam-item-icon"><svg width="20" height="20" aria-hidden="true"><use href="#clip"/></svg></span><div class="exam-item-title"><strong>期末考试</strong><span>2026-11-28 · 满分 100</span></div><span class="badge green"><i></i>已发布</span></li>
-          <li class="exam-item"><span class="exam-item-icon"><svg width="20" height="20" aria-hidden="true"><use href="#clip"/></svg></span><div class="exam-item-title"><strong>补考</strong><span>满分 100</span></div><span class="badge muted"><i></i>草稿</span></li>
-        </ul>
-      </section>
-    </div>
-  </main>
-</body>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6fb" />
+    <link rel="icon" type="image/svg+xml" href="/examscore/favicon.svg" />
+    <title>成绩查询</title>
+    <script type="module" crossorigin src="/examscore/assets/index-BgnQs_Ya.js"></script>
+    <link rel="stylesheet" crossorigin href="/examscore/assets/index-0cpFI8M6.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>
