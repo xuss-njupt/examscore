@@ -9,7 +9,7 @@
     "start": "node server/main.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "build:pages": "VITE_EXAMSCORE_PUBLIC_PORTAL=1 vite build --base=/examscore/ --outDir dist-pages",
-    "test:smoke:public": "node --env-file=.env scripts/smoke-public.mjs"
+    "test:smoke:public": "node scripts/smoke-public.mjs"
   },
   "engines": {
     "node": ">=22.12"

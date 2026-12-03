@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, GraduationCap, IdCard, LoaderCircle, LogOut, NotebookPen } from "lucide-react";
-import { api, publicPortal } from "./api.js";
+import { api } from "./api.js";
 import { Brand, Busy, ErrorMessage, Field, IconButton, Password } from "./ui.jsx";
 import { Teacher } from "./Teacher.jsx";
 import { Student } from "./Student.jsx";
@@ -64,11 +64,6 @@ function LoginForm({ role, mode, setMode, onLogin, initialId, onSetup }) {
         </Field>
         {!teacher && !signingIn && (
           <Field title="姓名"><input name="name" autoComplete="name" maxLength={60} required placeholder="与班级名单一致" /></Field>
-        )}
-        {publicPortal && !signingIn && (
-          <Field title={teacher ? "内部邀请码" : "学生激活码"}>
-            <input name="code" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} required />
-          </Field>
         )}
         <Field title={signingIn ? "密码" : "新密码"}>
           <Password

@@ -68,7 +68,7 @@ async function readInput(request: Request) {
   throw new ApiError("invalid", "请求数据有误。");
 }
 
-const run = actions(rpc, { publicAccounts: true });
+const run = actions(rpc, { hashedRosterPasswords: true });
 
 Deno.serve(async (request: Request) => {
   const action = new URL(request.url).pathname.split("/").at(-1) || "";

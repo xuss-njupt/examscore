@@ -169,7 +169,7 @@ function StudentList({ students, archived, showDialog }) {
                   <td><Badge kind={student.active ? "green" : "muted"}>{student.active ? "已开通" : "待设置"}</Badge></td>
                   {!archived && (
                     <td className="align-right">
-                      {!student.active && <IconButton icon={KeyRound} label={"为 " + student.name + " 生成激活码"} onClick={() => showDialog({ type: "activation", student })} />}
+                      <IconButton icon={KeyRound} label={"为 " + student.name + " 重置密码"} onClick={() => showDialog({ type: "reset-password", student })} />
                       <IconButton icon={Trash2} label={"移除 " + student.name} onClick={() => showDialog({ type: "remove", student })} />
                     </td>
                   )}
@@ -335,12 +335,14 @@ function ClassWorkspace({ model, refreshClasses, onExpired }) {
         </Dialog>
       )}
       {dialog?.type === "members" && <ImportDialog type="members" onClose={close} onSubmit={importMembers} />}
-      {dialog?.type === "activation" && (
-        <Dialog title={"学生激活码 · " + dialog.student.name} submit="生成激活码" onClose={close} onSubmit={async () => {
-          const result = await update("issue-activation", { id: dialog.student.id }, false);
-          setNotice(dialog.student.name + " 的激活码为 " + result.code + "。请单独转交该生，7 天内可使用一次。");
+      {dialog?.type === "reset-password" && (
+        <Dialog title={"重置密码 · " + dialog.student.name} submit="重置密码" onClose={close} onSubmit={async (form) => {
+          const password = form.get("password");
+          await update("reset-student-password", { id: dialog.student.id, password });
+          setNotice(password ? "已为 " + dialog.student.name + " 设置临时密码。" : dialog.student.name + " 可以重新设置密码。");
         }}>
-          <p>激活码用于公网首次设置密码。新码生成后，旧码立即失效。</p>
+          <Field title="临时密码（可留空）"><Password required={false} minLength={6} /></Field>
+          <p>留空后，学生可自行设置新密码。重置后，该学生需在所有设备上重新登录。</p>
         </Dialog>
       )}
       {dialog?.type === "remove" && (
