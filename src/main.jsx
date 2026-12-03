@@ -55,12 +55,10 @@ function LoginForm({ role, mode, setMode, onLogin, initialId, onSetup }) {
           <input
             name="id"
             defaultValue={initialId}
-            placeholder={teacher ? "20XXXXXX" : "输入学号"}
+            placeholder={teacher ? "输入工号" : "输入学号"}
             autoComplete="username"
             inputMode={teacher ? "numeric" : "text"}
-            pattern={teacher ? "20[0-9]{6}" : undefined}
-            title={teacher ? "请输入以 20 开头的 8 位数字" : undefined}
-            maxLength={teacher ? 8 : 32}
+            maxLength={32}
             required
           />
         </Field>

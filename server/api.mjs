@@ -30,7 +30,7 @@ function text(value, label, limit, required = true) {
 
 function id(value, teacher = false) {
   const input = String(value ?? "").trim().toUpperCase();
-  if (teacher && !/^20[0-9]{6}$/.test(input)) throw invalid("工号须为以 20 开头的 8 位数字。");
+  if (teacher && !/^20[0-9]{6}$/.test(input)) throw invalid("请核对工号。");
   if (!teacher && !/^[A-Z0-9][A-Z0-9_-]{0,31}$/.test(input)) throw invalid("学号须为 1 至 32 位字母、数字、连字符或下划线，并以字母或数字开头。");
   return input;
 }
