@@ -245,3 +245,24 @@ input::file-selector-button { padding: 6px 10px; margin-right: 8px; border: 1px 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+[hidden] { display: none !important; }
+.demo-icons { position: absolute; width: 0; height: 0; overflow: hidden; }
+.demo-mode { margin: 0; min-width: 170px; }
+.demo-mode button { padding-inline: 10px; min-height: 33px; }
+.demo-label { color: #46379a; background: #eeebff; border: 1px solid #d9d3ff; display: flex; align-items: center; gap: 8px; margin: 20px auto 0; padding: 10px 13px; max-width: 896px; border-radius: 10px; font-size: .87rem; }
+.demo-label svg { width: 16px; height: 16px; }
+.workspace-heading svg, .section-toolbar svg, .tabs svg { width: 18px; height: 18px; }
+.demo-exams { margin: 0; list-style: none; }
+.demo-exams .exam-item { cursor: default; }
+.demo-mode [aria-pressed="true"] { background: #fff; color: var(--primary); }
+@media (max-width: 960px) {
+  .demo-label { margin-inline: 20px; }
+}
+@media (max-width: 660px) {
+  .demo-label { margin: 16px 14px 0; }
+  .demo-mode { min-width: 137px; gap: 1px; }
+  .demo-mode button { padding-inline: 6px; gap: 4px; font-size: .82rem; }
+  .demo-mode button svg { width: 15px; height: 15px; }
+  .class-rail .class-list { display: grid; min-width: 0; flex: 1; }
+}
