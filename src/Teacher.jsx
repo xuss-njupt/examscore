@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Archive, ArchiveRestore, ArrowLeft, BookOpen, ClipboardList, Download, FileSpreadsheet,
-  FolderOpen, Pencil, Plus, Search, Trash2, Upload, UserPlus, Users,
+  FolderOpen, KeyRound, Pencil, Plus, Search, Trash2, Upload, UserPlus, Users,
 } from "lucide-react";
 import { api } from "./api.js";
 import { Busy, Dialog, Empty, ErrorMessage, Field, IconButton, Password } from "./ui.jsx";
@@ -167,7 +167,12 @@ function StudentList({ students, archived, showDialog }) {
                   <td className="identifier">{student.id}</td>
                   <td>{student.name}</td>
                   <td><Badge kind={student.active ? "green" : "muted"}>{student.active ? "已开通" : "待设置"}</Badge></td>
-                  {!archived && <td className="align-right"><IconButton icon={Trash2} label={"移除 " + student.name} onClick={() => showDialog({ type: "remove", student })} /></td>}
+                  {!archived && (
+                    <td className="align-right">
+                      {!student.active && <IconButton icon={KeyRound} label={"为 " + student.name + " 生成激活码"} onClick={() => showDialog({ type: "activation", student })} />}
+                      <IconButton icon={Trash2} label={"移除 " + student.name} onClick={() => showDialog({ type: "remove", student })} />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -330,6 +335,14 @@ function ClassWorkspace({ model, refreshClasses, onExpired }) {
         </Dialog>
       )}
       {dialog?.type === "members" && <ImportDialog type="members" onClose={close} onSubmit={importMembers} />}
+      {dialog?.type === "activation" && (
+        <Dialog title={"学生激活码 · " + dialog.student.name} submit="生成激活码" onClose={close} onSubmit={async () => {
+          const result = await update("issue-activation", { id: dialog.student.id }, false);
+          setNotice(dialog.student.name + " 的激活码为 " + result.code + "。请单独转交该生，7 天内可使用一次。");
+        }}>
+          <p>激活码用于公网首次设置密码。新码生成后，旧码立即失效。</p>
+        </Dialog>
+      )}
       {dialog?.type === "remove" && (
         <Dialog title="移除成员" submit="移除" danger onClose={close} onSubmit={async () => {
           await update("remove-member", { id: dialog.student.id });

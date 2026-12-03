@@ -1,7 +1,9 @@
 import { randomBytes, scrypt as deriveKey, timingSafeEqual } from "node:crypto";
+import { Buffer } from "node:buffer";
 import { Agent, request } from "node:https";
 import { isIP } from "node:net";
 import { promisify } from "node:util";
+import { hashRosterPassword, rosterHashPattern } from "../roster-password.mjs";
 
 const scrypt = promisify(deriveKey);
 const hashOptions = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
@@ -78,6 +80,11 @@ async function hashPassword(value) {
 }
 
 async function matchesPassword(value, stored) {
+  if (rosterHashPattern.test(stored || "")) {
+    const salt = Buffer.from(stored.split("$")[1], "hex");
+    const calculated = await hashRosterPassword(value, salt);
+    return timingSafeEqual(Buffer.from(calculated), Buffer.from(stored));
+  }
   const [salt, expected] = (stored || dummyHash).split("$");
   const result = await scrypt(value, Buffer.from(salt, "hex"), 32, hashOptions);
   return timingSafeEqual(result, Buffer.from(expected, "hex")) && Boolean(stored);
@@ -172,7 +179,7 @@ const classInfo = (input) => ({
   course: text(input.course, "课程", 80, false),
 });
 
-export function actions(rpc) {
+export function actions(rpc, { publicAccounts = false } = {}) {
   let activeImports = 0;
   const routes = {
     classes: (_, token) => rpc("classes", token),
@@ -182,6 +189,11 @@ export function actions(rpc) {
     "update-class": (input, token) => rpc("update-class", token, { ...classInfo(input), class_id: uuid(input.class_id) }),
     "archive-class": (input, token) => rpc("archive-class", token, { class_id: uuid(input.class_id), archived: flag(input.archived) }),
     "remove-member": (input, token) => rpc("remove-member", token, { class_id: uuid(input.class_id), id: id(input.id) }),
+    "issue-activation": async (input, token) => {
+      const code = randomBytes(12).toString("hex");
+      await rpc("issue-activation", token, { class_id: uuid(input.class_id), id: id(input.id), code });
+      return { code };
+    },
     "save-assessment": (input, token) => rpc("save-assessment", token, {
       class_id: uuid(input.class_id),
       assessment_id: input.assessment_id ? uuid(input.assessment_id) : null,
@@ -203,16 +215,18 @@ export function actions(rpc) {
     }),
     "import-members": async (input, token) => {
       const classId = uuid(input.class_id);
-      const rows = dataRows(input.rows, (row) => ({
-        name: text(row.name, "姓名", 60),
-        password: row.password ? password(row.password, true) : null,
-      }));
+      const rows = dataRows(input.rows, (row) => {
+        const name = text(row.name, "姓名", 60);
+        if (!publicAccounts) return { name, password: row.password ? password(row.password, true) : null };
+        if (row.password || (row.hash && !rosterHashPattern.test(row.hash))) throw invalid("请重新导入有效的密码数据。");
+        return { name, hash: row.hash || null };
+      });
       // Check ownership before spending CPU on a classroom of initial passwords.
       await rpc("class-detail", token, { class_id: classId });
       if (activeImports >= 2) throw new ApiError("rate", "正在处理其他名单，请稍后重试。");
       activeImports++;
       try {
-        return await rpc("import-members", token, { class_id: classId, rows: await hashRows(rows) });
+        return await rpc("import-members", token, { class_id: classId, rows: publicAccounts ? rows : await hashRows(rows) });
       } finally {
         activeImports--;
       }
@@ -236,14 +250,18 @@ export function actions(rpc) {
       if (action === "login") {
         const probe = await rpc("login-probe", null, account);
         if (!await matchesPassword(entered, probe.hash)) {
-          if (probe.needs_setup) throw new ApiError("setup", "请先使用班级名单中的姓名设置密码。");
+          if (probe.needs_setup) throw new ApiError("setup", publicAccounts ? "请使用任课教师提供的激活码设置密码。" : "请先使用班级名单中的姓名设置密码。");
           throw new ApiError("auth", "账户或密码不正确。");
         }
         data = await rpc("login-issue", session, account);
       } else {
         if (!teacher) account.name = text(input.name, "姓名", 60);
+        if (publicAccounts) {
+          account.code = String(input.code ?? "").trim().toLowerCase();
+          if (!/^[a-f0-9]{24}$/.test(account.code)) throw invalid(teacher ? "请输入内部教师邀请码。" : "请输入任课教师提供的激活码。");
+        }
         account.hash = await hashPassword(entered);
-        data = await rpc(action, session, account);
+        data = await rpc(publicAccounts ? "web-" + action : action, session, account);
       }
       return { data, cookie: session };
     }
